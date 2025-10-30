@@ -3,84 +3,139 @@ using namespace std;
 
 const int SIZE = 10;
 
-struct Employee {
+struct Karyawan {
     int id;
-    string name;
-    string position;
-    Employee* next;
+    string nama;
+    Karyawan* next;
 };
 
-void initTable(Employee* table[]) {
-    for (int i = 0; i < SIZE; i++) table[i] = nullptr;
+void initTable(Karyawan* table[]) {
+    for (int i = 0; i < SIZE; i++) {
+        table[i] = nullptr;
+    }
 }
 
-int hashFunction(int id) { 
+int hashFunction(int id) {
     return (id % SIZE + SIZE) % SIZE;
 }
 
-void addEmployee(Employee* table[], int id, string name, string position) {
+void tambahKaryawan(Karyawan* table[], int id, string nama) {
     int index = hashFunction(id);
-    Employee* current = table[index];
-    
-    while (current != nullptr) {
-        if (current->id == id) {
-            current->name = name;
-            current->position = position;
-            cout << "Update: ID " << id << endl;
+    Karyawan* cur = table[index];
+    while (cur != nullptr) {
+        if (cur->id == id) {
+            cout << "ID " << id << " sudah ada! Data akan diupdate.\n";
+            cur->nama = nama;
             return;
         }
-        current = current->next;
+        cur = cur->next;
     }
-
-    Employee* newEmp = new Employee{id, name, position, table[index]};
-    table[index] = newEmp;
-    cout << "Added: " << name << " (ID:" << id << ")" << endl;
+    Karyawan* baru = new Karyawan;
+    baru->id = id;
+    baru->nama = nama;
+    baru->next = table[index];
+    table[index] = baru;
+    cout << "Karyawan berhasil ditambahkan!\n";
 }
 
-void findEmployee(Employee* table[], int id) {
+Karyawan* cariKaryawan(Karyawan* table[], int id) {
     int index = hashFunction(id);
-    Employee* current = table[index];
-    
-    while (current != nullptr) {
-        if (current->id == id) {
-            cout << "Found: " << current->name << " - " << current->position << endl;
+    Karyawan* cur = table[index];
+    while (cur != nullptr) {
+        if (cur->id == id) {
+            return cur;
+        }
+        cur = cur->next;
+    }
+    return nullptr;
+}
+
+void hapusKaryawan(Karyawan* table[], int id) {
+    int index = hashFunction(id);
+    Karyawan* cur = table[index];
+    Karyawan* prev = nullptr;
+    while (cur != nullptr) {
+        if (cur->id == id) {
+            if (prev == nullptr) {
+                table[index] = cur->next;
+            } else {
+                prev->next = cur->next;
+            }
+            delete cur;
+            cout << "Karyawan dengan ID " << id << " berhasil dihapus!\n";
             return;
         }
-        current = current->next;
+        prev = cur;
+        cur = cur->next;
     }
-    cout << "ID " << id << " not found" << endl;
+    cout << "Karyawan dengan ID " << id << " tidak ditemukan!\n";
 }
 
-void displayEmployees(Employee* table[]) {
-    cout << "\n=== ALL EMPLOYEES ===" << endl;
+void tampilkanSemuaKaryawan(Karyawan* table[]) {
+    cout << "\n=== DAFTAR SEMUA KARYAWAN ===\n";
     for (int i = 0; i < SIZE; i++) {
-        cout << i+1 << ": ";
-        Employee* current = table[i];
-        while (current != nullptr) {
-            cout << "[" << current->id << ":" << current->name << "] -> ";
-            current = current->next;
+        cout << "Bucket " << i << ": ";
+        Karyawan* tmp = table[i];
+        while (tmp != nullptr) {
+            cout << "[ID:" << tmp->id << ", " << tmp->nama << "] -> ";
+            tmp = tmp->next;
         }
-        cout << "NULL" << endl;
+        cout << "NULL\n";
     }
 }
 
 int main() {
-    Employee* employeeTable[SIZE];
-    initTable(employeeTable);
-
-    cout << "\n=== EMPLOYEE SYSTEM ===" << endl;
+    Karyawan* table[SIZE];
+    initTable(table);
+    int pilihan, id;
+    string nama;
     
-    addEmployee(employeeTable, 215, "Dokja", "Manager");
-    addEmployee(employeeTable, 118, "Cale", "Developer");
-    addEmployee(employeeTable, 320, "Yoojin", "Designer");
-    addEmployee(employeeTable, 215, "Dokja", "Senior Manager");
-    
-    displayEmployees(employeeTable);
-    
-    cout << endl;
-    
-    findEmployee(employeeTable, 118);
-    findEmployee(employeeTable, 999);
-
+    do {
+        cout << "\n=== SISTEM MANAJEMEN KARYAWAN ===\n";
+        cout << "1. Tambah Karyawan\n";
+        cout << "2. Cari Karyawan\n";
+        cout << "3. Hapus Karyawan\n";
+        cout << "4. Tampilkan Semua Karyawan\n";
+        cout << "0. Keluar\n";
+        cout << "Pilihan: ";
+        cin >> pilihan;
+        
+        switch(pilihan) {
+            case 1:
+                cout << "ID Karyawan: ";
+                cin >> id;
+                cout << "Nama: ";
+                cin.ignore();
+                getline(cin, nama);
+                tambahKaryawan(table, id, nama);
+                break;
+            case 2:
+                cout << "Masukkan ID yang dicari: ";
+                cin >> id;
+                {
+                    Karyawan* hasil = cariKaryawan(table, id);
+                    if (hasil != nullptr) {
+                        cout << "Ditemukan - ID: " << hasil->id 
+                             << ", Nama: " << hasil->nama << endl;
+                    } else {
+                        cout << "Karyawan dengan ID " << id << " tidak ditemukan!\n";
+                    }
+                }
+                break;
+            case 3:
+                cout << "Masukkan ID yang akan dihapus: ";
+                cin >> id;
+                hapusKaryawan(table, id);
+                break;
+            case 4:
+                tampilkanSemuaKaryawan(table);
+                break;
+            case 0:
+                cout << "Terima kasih!\n";
+                break;
+            default:
+                cout << "Pilihan tidak valid!\n";
+        }
+    } while (pilihan != 0);
     return 0;
 }
